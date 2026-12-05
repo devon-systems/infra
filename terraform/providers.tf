@@ -4,7 +4,7 @@ terraform {
   required_providers {
     b2 = {
       source  = "Backblaze/b2"
-      version = "~> 0.14"
+      version = "~> 0.15"
     }
     tailscale = {
       source  = "tailscale/tailscale"
