@@ -1,10 +1,11 @@
 # Install a NixOS host
 
 Use this guide to install or replace a host in Hoenn, Johto, Sinnoh, or Kanto.
-The host needs `disko.nix` and `facter.nix` under `nix/hosts/nixos/<host>/`.
+The host must configure Disko and point `hardware.facter.reportPath` at
+`nix/hosts/nixos/<host>/facter.json`.
 Run every command from the host repository.
 
-`nixos-anywhere` runs Disko and erases every disk in the host's `disko.nix`. Check the target disk before you install.
+`nixos-anywhere` runs Disko and erases every disk in the host's Disko configuration. Check each target disk before you install.
 
 ## Set the host values
 
@@ -28,14 +29,17 @@ The target needs root SSH access. Use a wired network when `nixos-anywhere` kexe
 
 ## Check the target disk
 
-Read the disk configuration. Then check that its stable device path exists on the target.
+List the device paths from the evaluated Disko configuration. On the target,
+use the model, size, and serial number to verify each disk.
 
 ```sh
-sed -n '1,240p' "$host_dir/disko.nix"
+nix eval --json ".#nixosConfigurations.$host_name.config.disko.devices.disk" \
+    --apply 'builtins.mapAttrs (_: disk: disk.device)'
+ssh "$target_host" 'lsblk -d -o PATH,SIZE,MODEL,SERIAL'
 ssh "$target_host" 'ls -l /dev/disk/by-id'
 ```
 
-If the device in `disko.nix` does not match the disk you intend to erase, stop. Fix the configuration. Then validate it again.
+Stop if you cannot match every configured device to a disk you intend to erase. Correct the configuration and check it again.
 
 ## Prepare the SSH host key
 
@@ -135,7 +139,7 @@ Use the check name reported by GitHub, including any matrix suffix.
 
 ## Install the host
 
-The command updates the `facter.json` named by `facter.nix`, copies the staged host key to `/etc/ssh`, builds NixOS, and installs it.
+The command updates `$host_dir/facter.json`, copies the staged host key to `/etc/ssh`, builds NixOS, and installs it.
 
 ```sh
 nix run github:nix-community/nixos-anywhere -- \

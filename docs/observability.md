@@ -87,4 +87,4 @@ For collector inputs and service settings, use the cluster configuration:
 and [Mauville's storage services](https://github.com/devon-systems/hoenn/tree/master/nix/hosts/nixos/mauville/observability),
 [Johto](https://github.com/devon-systems/johto/tree/master/nix/hosts/nixos/olivine/observability),
 [Sinnoh](https://github.com/devon-systems/sinnoh/tree/master/nix/hosts/nixos/canalave/observability),
-and [Kanto](https://github.com/devon-systems/kanto/tree/master/nix/modules/observability).
+and [Kanto](https://github.com/devon-systems/kanto/tree/master/nix/hosts/nixos/vermilion/observability).
