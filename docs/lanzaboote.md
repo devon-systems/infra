@@ -4,7 +4,7 @@ Use Lanzaboote to enable Secure Boot on a NixOS host. It generates the signing
 keys after the first boot and prepares them for enrollment. If the host has
 TPM 2.0, you can also enroll a LUKS keyslot for automatic unlock during boot.
 
-1. Import `self.nixosModules.lanzaboote` in Johto, Sinnoh, or Kanto. Hoenn includes Lanzaboote in `self.nixosModules.nixos`. For a standalone configuration, import `inputs.lanzaboote.nixosModules.lanzaboote` and add these settings.
+1. Import `self.nixosModules.lanzaboote` in Johto, Sinnoh, or Kanto. Hoenn already includes Lanzaboote in [`features.physicalNixos`](https://github.com/devon-systems/hoenn/blob/master/nix/hosts/features.nix). For a standalone configuration, import `inputs.lanzaboote.nixosModules.lanzaboote` and add these settings.
 
    ```nix
    boot = {
