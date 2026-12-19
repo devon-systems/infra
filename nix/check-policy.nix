@@ -1,4 +1,4 @@
-_: {
+{inputs, ...}: {
   perSystem = {
     inputs',
     lib,
@@ -27,9 +27,12 @@ _: {
       root = ../.;
       fileset = lib.fileset.unions [
         ../flake.nix
-        ../policy/ast-grep
         (lib.fileset.fileFilter (file: file.hasExt "nix") ./.)
       ];
+    };
+    scriptsSource = lib.fileset.toSource {
+      root = ../.;
+      fileset = ../scripts;
     };
   in {
     checks.sops-recipients =
@@ -60,14 +63,15 @@ _: {
         touch "$out"
       '';
 
-    checks.ast-grep =
-      pkgs.runCommand "ast-grep" {
-        nativeBuildInputs = [pkgs.ast-grep];
-      } ''
-        cd ${astGrepSource}
-        ast-grep test --config policy/ast-grep/sgconfig.yml --skip-snapshot-tests
-        ast-grep scan --config policy/ast-grep/sgconfig.yml flake.nix nix
-        touch "$out"
-      '';
+    checks.ast-grep = inputs.dvnpkgs.lib.hygiene.mkAstGrepCheck {
+      inherit lib pkgs;
+      src = astGrepSource;
+      profiles = ["core" "secrets"];
+    };
+
+    checks.scripts-typecheck = inputs.dvnpkgs.lib.hygiene.mkScriptsTypecheck {
+      inherit lib pkgs;
+      src = scriptsSource;
+    };
   };
 }

@@ -13,6 +13,8 @@ _: {
         deadnix.enable = true;
         opa.enable = isLinux;
         prettier.enable = true;
+        ruff-check.enable = true;
+        ruff-format.enable = true;
         shellcheck.enable = true;
         shfmt = {
           enable = true;
