@@ -16,6 +16,13 @@
       inputs.treefmt-nix.follows = "treefmt-nix";
     };
 
+    dvnpkgs = {
+      url = "github:devon-systems/dvnpkgs";
+      inputs.flake-parts.follows = "flake-parts";
+      inputs.import-tree.follows = "import-tree";
+      inputs.treefmt-nix.follows = "treefmt-nix";
+    };
+
     treefmt-nix = {
       url = "github:numtide/treefmt-nix";
       inputs.nixpkgs.follows = "nixpkgs";

@@ -1,7 +1,12 @@
 _: {
-  perSystem = {pkgs, ...}: {
+  perSystem = {
+    inputs',
+    pkgs,
+    ...
+  }: {
     devShells.default = pkgs.mkShell {
       packages = [
+        inputs'.dvnpkgs.packages.dvn-sops
         pkgs.age
         pkgs.git
         pkgs.jq
