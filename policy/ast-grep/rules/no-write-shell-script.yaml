@@ -1,0 +1,10 @@
+id: no-write-shell-script
+language: nix
+severity: error
+message: Use pkgs.writeShellApplication with runtimeInputs instead of pkgs.writeShellScript.
+rule:
+  any:
+    - kind: select_expression
+      regex: ^pkgs\.writeShellScript$
+    - kind: variable_expression
+      regex: ^writeShellScript$

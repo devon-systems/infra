@@ -23,8 +23,9 @@ Keep shared recovery and operations guides in this repository.
 terraform/            OpenTofu configuration for B2 and Tailscale
 secrets/              SOPS-encrypted provider credentials
 keys/                 Public SOPS recipients
+policy/               Conftest and ast-grep policies
 docs/                 Installation, recovery, and operations guides
-nix/                  Development tools
+nix/                  Development tools and flake checks
 ```
 
 The [guides](docs/) cover host installation, k3s recovery,
