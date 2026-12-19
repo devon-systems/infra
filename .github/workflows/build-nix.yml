@@ -1,21 +1,3 @@
-concurrency:
-  cancel-in-progress: true
-  group: ${{ github.workflow }}-${{ github.ref }}
-env:
-  NIX_CONFIG: "access-tokens = github.com=${{ github.token }}"
-
-jobs:
-  build-devShell-default:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 1
-          persist-credentials: false
-      - uses: DeterminateSystems/nix-installer-action@3138316df39ed29be04236d7ffc686fa525866aa # v23
-      - name: Build devShell default
-        run: nix build --accept-flake-config --print-out-paths .#devShells.x86_64-linux.default
-
 name: build-nix
 
 "on":
@@ -24,7 +6,7 @@ name: build-nix
     branches:
       - master
     paths:
-      - .github/**
+      - .github/workflows/build-nix.yml
       - flake.lock
       - flake.nix
       - nix/devShells.nix
@@ -32,3 +14,79 @@ name: build-nix
 
 permissions:
   contents: read
+
+concurrency:
+  cancel-in-progress: true
+  group: ${{ github.workflow }}-${{ github.ref }}
+
+env:
+  NIX_CONFIG: |
+    access-tokens = github.com=${{ github.token }}
+    accept-flake-config = true
+    connect-timeout = 5
+    download-buffer-size = 268435456
+    fallback = true
+    http-connections = 64
+    max-substitution-jobs = 32
+
+jobs:
+  build-devShell-default:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Check relevant paths
+        id: paths
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          if [[ "$EVENT_NAME" != "pull_request" || -z "$PR_BASE" ]]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if ! git fetch --no-tags --depth=1 origin "$PR_BASE" 2>/dev/null; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          changed=$(git diff --name-only "$PR_BASE" HEAD -- \
+            flake.nix \
+            flake.lock \
+            nix/devShells.nix \
+            .github/workflows/build-nix.yml)
+          if [[ -n "$changed" ]]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "Skipped devShell build (no Nix or workflow changes)." >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Install Nix
+        if: steps.paths.outputs.run == 'true'
+        uses: DeterminateSystems/nix-installer-action@3138316df39ed29be04236d7ffc686fa525866aa # v23
+      - name: Cache Nix flake inputs
+        if: steps.paths.outputs.run == 'true'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cache/nix/tarball-cache-detsys-v1.sqlite*
+            ~/.cache/nix/tarball-cache-v2
+            ~/.cache/nix/gitv3
+          key: nix-inputs-v2-${{ hashFiles('flake.lock') }}
+          restore-keys: |
+            nix-inputs-v2-
+      - name: Cache Nix eval cache
+        if: steps.paths.outputs.run == 'true'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/nix/eval-cache-v*
+          key: nix-eval-v1-${{ runner.os }}-${{ hashFiles('flake.lock') }}-${{ hashFiles('flake.nix', 'nix/**') }}
+          restore-keys: |
+            nix-eval-v1-${{ runner.os }}-${{ hashFiles('flake.lock') }}-
+            nix-eval-v1-${{ runner.os }}-
+      - name: Build devShell default
+        if: steps.paths.outputs.run == 'true'
+        run: nix build --no-update-lock-file --print-out-paths .#devShells.x86_64-linux.default
