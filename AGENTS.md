@@ -2,7 +2,7 @@
 
 Infra manages shared Backblaze B2 buckets and the Tailscale ACL. Keep host, Kubernetes, and application changes in their deployment repositories. Keep shared recovery and operations guides in `docs/`.
 
-`terraform/` contains OpenTofu configuration. `secrets/` contains SOPS-encrypted credentials. Every public key in `keys/` is a recipient for every file in `secrets/`.
+`terraform/` contains OpenTofu configuration. `secrets/` contains SOPS-encrypted credentials. Every public key in `keys/` is a recipient for every file in `secrets/`. Follow [STYLE.md](STYLE.md) for repository layout and style conventions.
 
 ## Validate and apply OpenTofu changes
 
