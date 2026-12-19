@@ -9,6 +9,7 @@ name: build-nix
       - .github/workflows/build-nix.yml
       - flake.lock
       - flake.nix
+      - scripts/ci-paths.py
       - nix/devShells.nix
   workflow_dispatch: {}
 
@@ -44,26 +45,16 @@ jobs:
           EVENT_NAME: ${{ github.event_name }}
           PR_BASE: ${{ github.event.pull_request.base.sha }}
         run: |
-          set -euo pipefail
-          if [[ "$EVENT_NAME" != "pull_request" || -z "$PR_BASE" ]]; then
-            echo "run=true" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          if ! git fetch --no-tags --depth=1 origin "$PR_BASE" 2>/dev/null; then
-            echo "run=true" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          changed=$(git diff --name-only "$PR_BASE" HEAD -- \
+          python3 scripts/ci-paths.py \
+            --output-key run \
+            --label 'devShell build' \
+            --skip-reason 'no Nix or workflow changes' \
+            -- \
             flake.nix \
             flake.lock \
             nix/devShells.nix \
-            .github/workflows/build-nix.yml)
-          if [[ -n "$changed" ]]; then
-            echo "run=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "run=false" >> "$GITHUB_OUTPUT"
-            echo "Skipped devShell build (no Nix or workflow changes)." >> "$GITHUB_STEP_SUMMARY"
-          fi
+            scripts/ci-paths.py \
+            .github/workflows/build-nix.yml
       - name: Install Nix
         if: steps.paths.outputs.run == 'true'
         uses: DeterminateSystems/nix-installer-action@3138316df39ed29be04236d7ffc686fa525866aa # v23
