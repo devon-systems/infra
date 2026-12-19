@@ -4,7 +4,10 @@
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
     import-tree.url = "github:denful/import-tree";
-    flake-parts.url = "github:hercules-ci/flake-parts";
+    flake-parts = {
+      url = "github:hercules-ci/flake-parts";
+      inputs.nixpkgs-lib.follows = "nixpkgs";
+    };
 
     blzrd = {
       url = "github:alyraffauf/blzrd";
@@ -23,7 +26,7 @@
     accept-flake-config = true;
 
     extra-substituters = [
-      "https://install.determinate.systems"
+      "https://install.determinate.systems?priority=50"
       "https://alyraffauf.cachix.org"
       "https://nix-community.cachix.org"
     ];
@@ -44,13 +47,11 @@
       aarch64-darwin = import nixpkgs {
         system = "aarch64-darwin";
         config.allowUnfree = true;
-        overlays = [inputs.self.overlays.default];
       };
 
       x86_64-linux = import nixpkgs {
         system = "x86_64-linux";
         config.allowUnfree = true;
-        overlays = [inputs.self.overlays.default];
       };
     };
   in
