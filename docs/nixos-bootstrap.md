@@ -134,7 +134,7 @@ gh api "repos/devon-systems/<repo>/branches/master/protection/required_status_ch
 ```
 
 A workflow job alone does not block automerge. For example, Hoenn requires
-`Build lavaridge` for Lavaridge and `build-fallarbor` for the Darwin host Fallarbor.
+`Build lavaridge` for Lavaridge and `Build Darwin hosts` for the Darwin hosts.
 Use the check name reported by GitHub, including any matrix suffix.
 
 ## Install the host
