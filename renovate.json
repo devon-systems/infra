@@ -1,29 +1,4 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["config:recommended", ":dependencyDashboard"],
-  "timezone": "America/New_York",
-  "nix": {
-    "enabled": true
-  },
-  "lockFileMaintenance": {
-    "enabled": true,
-    "automerge": true,
-    "schedule": ["before 4am"]
-  },
-  "packageRules": [
-    {
-      "matchUpdateTypes": ["minor", "patch", "pin", "pinDigest"],
-      "automerge": true
-    },
-    {
-      "matchUpdateTypes": ["major"],
-      "automerge": false
-    },
-    {
-      "description": "Lock file maintenance updates FlakeHub inputs",
-      "matchManagers": ["nix"],
-      "matchPackageNames": ["/^https:\\/\\/flakehub\\.com\\/f\\//"],
-      "enabled": false
-    }
-  ]
+  "extends": ["github>devon-systems/.github//renovate/base"]
 }
