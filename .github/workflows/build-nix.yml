@@ -11,6 +11,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 1
+          persist-credentials: false
       - uses: DeterminateSystems/nix-installer-action@3138316df39ed29be04236d7ffc686fa525866aa # v23
       - name: Build devShell default
         run: nix build --accept-flake-config --print-out-paths .#devShells.x86_64-linux.default
@@ -28,3 +29,6 @@ name: build-nix
       - flake.nix
       - nix/devShells.nix
   workflow_dispatch: {}
+
+permissions:
+  contents: read
