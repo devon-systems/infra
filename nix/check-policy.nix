@@ -13,10 +13,6 @@
         (lib.fileset.fileFilter (file: file.hasExt "nix") ./.)
       ];
     };
-    scriptsSource = lib.fileset.toSource {
-      root = ../.;
-      fileset = ../scripts;
-    };
   in {
     checks = {
       sops-recipients = inputs.dvnpkgs.lib.hygiene.mkSopsPolicyCheck {
@@ -34,11 +30,6 @@
         inherit lib pkgs;
         src = astGrepSource;
         profiles = ["core" "secrets"];
-      };
-
-      scripts-typecheck = inputs.dvnpkgs.lib.hygiene.mkScriptsTypecheck {
-        inherit lib pkgs;
-        src = scriptsSource;
       };
     };
   };

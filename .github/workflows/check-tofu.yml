@@ -9,7 +9,6 @@ name: check-tofu
       - .github/workflows/check-tofu.yml
       - flake.lock
       - flake.nix
-      - scripts/ci-paths.py
       - terraform/**
   workflow_dispatch: {}
 
@@ -20,79 +19,10 @@ concurrency:
   cancel-in-progress: true
   group: ${{ github.workflow }}-${{ github.ref }}
 
-env:
-  NIX_CONFIG: |
-    access-tokens = github.com=${{ github.token }}
-    accept-flake-config = true
-    connect-timeout = 5
-    download-buffer-size = 268435456
-    fallback = true
-    http-connections = 64
-    max-substitution-jobs = 32
-
 jobs:
-  check-tofu:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 1
-          persist-credentials: false
-      - name: Check relevant paths
-        id: paths
-        env:
-          EVENT_NAME: ${{ github.event_name }}
-          PR_BASE: ${{ github.event.pull_request.base.sha }}
-        run: |
-          python3 scripts/ci-paths.py \
-            --output-key run \
-            --label 'OpenTofu checks' \
-            --skip-reason 'no OpenTofu or flake input changes' \
-            -- \
-            terraform/ \
-            flake.nix \
-            flake.lock \
-            scripts/ci-paths.py \
-            .github/workflows/check-tofu.yml
-      - name: Install Nix
-        if: steps.paths.outputs.run == 'true'
-        uses: DeterminateSystems/nix-installer-action@3138316df39ed29be04236d7ffc686fa525866aa # v23
-      - name: Cache Nix flake inputs
-        if: steps.paths.outputs.run == 'true'
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: |
-            ~/.cache/nix/tarball-cache-detsys-v1.sqlite*
-            ~/.cache/nix/tarball-cache-v2
-            ~/.cache/nix/gitv3
-          key: nix-inputs-v2-${{ hashFiles('flake.lock') }}
-          restore-keys: |
-            nix-inputs-v2-
-      - name: Cache Nix eval cache
-        if: steps.paths.outputs.run == 'true'
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.cache/nix/eval-cache-v*
-          key: nix-eval-v1-${{ runner.os }}-${{ hashFiles('flake.lock') }}-${{ hashFiles('flake.nix', 'nix/**') }}
-          restore-keys: |
-            nix-eval-v1-${{ runner.os }}-${{ hashFiles('flake.lock') }}-
-            nix-eval-v1-${{ runner.os }}-
-      - name: Cache OpenTofu providers
-        if: steps.paths.outputs.run == 'true'
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ${{ runner.temp }}/tofu-plugin-cache
-          key: tofu-plugins-${{ runner.os }}-${{ hashFiles('terraform/providers.tf', 'terraform/.terraform.lock.hcl') }}
-          restore-keys: |
-            tofu-plugins-${{ runner.os }}-
-      - name: Validate OpenTofu configuration
-        if: steps.paths.outputs.run == 'true'
-        env:
-          TF_PLUGIN_CACHE_DIR: ${{ runner.temp }}/tofu-plugin-cache
-        run: >-
-          mkdir -p "$TF_PLUGIN_CACHE_DIR"
-          && nix shell --no-update-lock-file --inputs-from . nixpkgs#opentofu -c bash -c
-          'tofu -chdir=terraform init -backend=false -input=false -lockfile=readonly
-          && tofu -chdir=terraform fmt -check -recursive
-          && tofu -chdir=terraform validate'
+  check:
+    uses: devon-systems/.github/.github/workflows/check-tofu.yml@de50e91b14b9298d76f2ec0b9113d0ab5703801a
+    with:
+      check-push: false
+      list-changed: false
+      lockfile-readonly: true
