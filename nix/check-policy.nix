@@ -31,6 +31,11 @@
         src = astGrepSource;
         profiles = ["core" "secrets"];
       };
+
+      renovate-config = inputs.dvnpkgs.lib.hygiene.mkRenovateCheck {
+        inherit pkgs;
+        renovateConfig = ../renovate.json;
+      };
     };
   };
 }
