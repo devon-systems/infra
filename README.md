@@ -29,8 +29,7 @@ nix/                  Development tools and flake checks
 ```
 
 The [guides](docs/) cover host installation, k3s recovery,
-Secure Boot, OpenTofu, SOPS, and observability. See [STYLE.md](STYLE.md) for
-repository layout and style conventions.
+Secure Boot, OpenTofu, SOPS, and observability.
 
 ## Generate host documentation
 
